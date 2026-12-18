@@ -49,26 +49,35 @@ jobs:
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
           envs: MONGO_URI
-          script: |
-            sudo docker network create todo-network || true
-            sudo docker pull hasna2003/fullstack-app-backend:latest
-            sudo docker pull  hasna2003/frontend-images:latest
-
-            sudo docker rm -f todo-backendcontainer
-            sudo docker rm -f todo-frontendcontainer
-
-            sudo docker run -d \
-              --name todoapp-backendcontainer \
-              --network todo-network \
-              -p 5001:5000 \
-              -e MONGO_URI="$MONGO_URI" \
-              hasna2003/fullstack-app-backend:latest
-
-            sudo docker run -d \
-              --name todoapp-frontendcontainer \
-              --network todo-network \
-              -p 80:80 \
-              hasna2003/frontend-images:latest
-
-
-            sudo docker ps
+          script: 
+  
+          docker network inspect todo-network >/dev/null 2>&1 || \
+          docker network create todo-network
+          
+          docker pull hasna2003/fullstack-app-backend:latest
+          docker pull hasna2003/frontend-images:latest
+          
+          # 3. Remove old application containers
+          docker rm -f todoapp-backendcontainer 2>/dev/null || true
+          docker rm -f todoapp-frontendcontainer 2>/dev/null || true
+          
+          # 4. Start backend with MongoDB URI
+          docker run -d \
+            --name todoapp-backendcontainer \
+            --network todo-network \
+            --restart unless-stopped \
+            -p 5000:5000 \
+            -e MONGO_URI="$MONGO_URI" \
+            hasna2003/fullstack-app-backend:latest
+          
+          # 5. Start frontend
+          docker run -d \
+            --name todoapp-frontendcontainer \
+            --network todo-network \
+            --restart unless-stopped \
+            -p 3000:80 \
+            hasna2003/frontend-images:latest
+          
+          # 6. Display running containers
+          docker ps
+          
