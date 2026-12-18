@@ -1,4 +1,5 @@
 
+
 name: Todo App CI-CD
 
 on:
@@ -7,7 +8,6 @@ on:
       - main
 
 jobs:
-
   build-and-push:
     runs-on: ubuntu-latest
 
@@ -49,35 +49,48 @@ jobs:
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
           envs: MONGO_URI
-          script: 
-  
-          docker network inspect todo-network >/dev/null 2>&1 || \
-          docker network create todo-network
-          
-          docker pull hasna2003/fullstack-app-backend:latest
-          docker pull hasna2003/frontend-images:latest
-          
-          # 3. Remove old application containers
-          docker rm -f todoapp-backendcontainer 2>/dev/null || true
-          docker rm -f todoapp-frontendcontainer 2>/dev/null || true
-          
-          # 4. Start backend with MongoDB URI
-          docker run -d \
-            --name todoapp-backendcontainer \
-            --network todo-network \
-            --restart unless-stopped \
-            -p 5000:5000 \
-            -e MONGO_URI="$MONGO_URI" \
-            hasna2003/fullstack-app-backend:latest
-          
-          # 5. Start frontend
-          docker run -d \
-            --name todoapp-frontendcontainer \
-            --network todo-network \
-            --restart unless-stopped \
-            -p 3000:80 \
-            hasna2003/frontend-images:latest
-          
-          # 6. Display running containers
-          docker ps
-          
+          script: |
+            set -e
+
+            echo "Checking Docker network..."
+
+            sudo docker network inspect todo-network >/dev/null 2>&1 || \
+              sudo docker network create todo-network
+
+            echo "Pulling latest images..."
+
+            sudo docker pull hasna2003/fullstack-app-backend:latest
+            sudo docker pull hasna2003/frontend-images:latest
+
+            echo "Removing old application containers..."
+
+            sudo docker rm -f todoapp-backendcontainer 2>/dev/null || true
+            sudo docker rm -f todoapp-frontendcontainer 2>/dev/null || true
+
+            echo "Starting backend..."
+
+            sudo docker run -d \
+              --name todoapp-backendcontainer \
+              --network todo-network \
+              --restart unless-stopped \
+              -p 5000:5000 \
+              -e MONGO_URI="$MONGO_URI" \
+              hasna2003/fullstack-app-backend:latest
+
+            echo "Starting frontend..."
+
+            sudo docker run -d \
+              --name todoapp-frontendcontainer \
+              --network todo-network \
+              --restart unless-stopped \
+              -p 3000:80 \
+              hasna2003/frontend-images:latest
+
+            echo "Waiting for containers to start..."
+            sleep 5
+
+            echo "Container status:"
+            sudo docker ps -a
+
+            echo "Backend logs:"
+            sudo docker logs --tail 30 todoapp-backendcontainer
