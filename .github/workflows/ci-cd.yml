@@ -50,8 +50,8 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           envs: MONGO_URI
           script: |
-            sudo docker pull swathisgit/todoapp-backend:latest
-            sudo docker pull swathisgit/todoapp-frontend:latest
+            sudo docker pull hasna2003/fullstack-app-backend:latest
+            sudo docker pull  hasna2003/frontend-images:latest
 
             sudo docker rm -f todoapp-backendcontainer
             sudo docker rm -f todoapp-frontendcontainer
@@ -61,12 +61,13 @@ jobs:
               --network todoapp-network \
               -p 5001:5000 \
               -e MONGO_URI="$MONGO_URI" \
-              swathisgit/todoapp-backend:latest
+              hasna2003/fullstack-app-backend:latest
 
             sudo docker run -d \
               --name todoapp-frontendcontainer \
               --network todoapp-network \
               -p 80:80 \
-              swathisgit/todoapp-frontend:latest
+              hasna2003/frontend-images:latest
+
 
             sudo docker ps
