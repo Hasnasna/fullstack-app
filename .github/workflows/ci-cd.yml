@@ -53,19 +53,19 @@ jobs:
             sudo docker pull hasna2003/fullstack-app-backend:latest
             sudo docker pull  hasna2003/frontend-images:latest
 
-            sudo docker rm -f todoapp-backendcontainer
-            sudo docker rm -f todoapp-frontendcontainer
+            sudo docker rm -f todo-backendcontainer
+            sudo docker rm -f todo-frontendcontainer
 
             sudo docker run -d \
               --name todoapp-backendcontainer \
-              --network todoapp-network \
+              --network todo-network \
               -p 5001:5000 \
               -e MONGO_URI="$MONGO_URI" \
               hasna2003/fullstack-app-backend:latest
 
             sudo docker run -d \
               --name todoapp-frontendcontainer \
-              --network todoapp-network \
+              --network todo-network \
               -p 80:80 \
               hasna2003/frontend-images:latest
 
